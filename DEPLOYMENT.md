@@ -1,10 +1,85 @@
 # Deploying Coh0rt
 
-Target: **https://cohort.mrvin100.de**, hosted on Vercel.
+Target: **https://cohort.mrvin100.de**, hosted on Cloudflare Workers.
 
 ---
 
-## 1. Vercel project
+## 0. Cloudflare Workers (current target)
+
+The site runs on **Cloudflare Workers**, built by **Workers Builds** from
+`youmssi/cohort_web`. The Vercel instructions below are kept because the app
+still builds and runs there unchanged, but Cloudflare is the live host.
+
+A Next.js app with server actions cannot be a static export, so it is adapted
+to the Workers runtime by [OpenNext](https://opennext.js.org/cloudflare):
+`opennextjs-cloudflare build` wraps `next build` and emits
+`.open-next/worker.js` plus a static `.open-next/assets` directory, which
+`wrangler.jsonc` wires to the Worker.
+
+### Dashboard settings
+
+Workers & Pages → `cohort-web` → **Settings → Build**:
+
+| Setting | Value |
+|---|---|
+| Build command | `pnpm run cf:build` |
+| Deploy command | `pnpm run cf:deploy` |
+| Version command | leave empty |
+| Root directory | `/` |
+
+> **Do not leave the deploy command at the default `npx wrangler deploy`.** On a
+> Next.js project with no Worker config, Wrangler does not deploy: it tries to
+> scaffold the OpenNext adapter mid-build, which means `pnpm add` inside a CI
+> checkout. With a `pnpm-workspace.yaml` present that fails with
+> `ERR_PNPM_ADDING_TO_ROOT` and the deploy dies. The config is committed
+> precisely so Wrangler never has to guess.
+
+### Variables and secrets
+
+Under **Settings → Variables and Secrets**. `NEXT_PUBLIC_SITE_URL` is read at
+build time, so it has to be a **plaintext variable**, not a secret; the rest are
+read at request time and belong as **secrets**.
+
+| Name | Kind | Value |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Variable | `https://cohort.mrvin100.de` |
+| `GOOGLE_SITE_VERIFICATION` | Variable | token from Search Console, value only |
+| `RESEND_API_KEY` | Secret | from resend.com |
+| `RESEND_FROM_EMAIL` | Secret | `Coh0rt <admissions@contact.mrvin100.de>` |
+| `APPLICATION_NOTIFICATION_EMAIL` | Secret | a mailbox you read |
+
+Changing a build-time variable needs a redeploy to take effect; a secret does
+not.
+
+### Custom domain
+
+Workers & Pages → `cohort-web` → **Settings → Domains & Routes → Add → Custom
+domain** → `cohort.mrvin100.de`. If the zone is on Cloudflare the record is
+created for you, so the manual CNAME in §2 below does not apply. Cloudflare
+issues the certificate itself; there is no grey-cloud step for a Worker custom
+domain.
+
+### Locally
+
+```bash
+pnpm cf:preview   # build and serve the real Worker bundle on workerd
+pnpm cf:deploy    # build and deploy from your machine, bypassing CI
+```
+
+`pnpm dev` is still plain Next and remains the right loop for day-to-day work;
+`cf:preview` is for catching the things only the Workers runtime shows, such as
+a node builtin that is missing without `nodejs_compat`.
+
+### Known gap
+
+`app/[locale]/layout.tsx` renders `@vercel/analytics`. Its script lives at
+`/_vercel/insights/script.js`, which does not exist on Cloudflare, so it 404s
+and collects nothing. Harmless, but it is dead weight until it is either
+removed or swapped for Cloudflare Web Analytics.
+
+---
+
+## 1. Vercel project (alternative)
 
 ### Import
 

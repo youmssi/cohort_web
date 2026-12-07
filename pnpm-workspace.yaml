@@ -1,6 +1,11 @@
 packages: []
 
+# Build scripts pnpm is allowed to run on install. `esbuild` and `workerd` are
+# needed by the Cloudflare adapter: without them the deploy step fails on a
+# missing workerd binary.
 allowBuilds:
   sharp: true
   unrs-resolver: true
+  esbuild: true
+  workerd: true
   msw: false

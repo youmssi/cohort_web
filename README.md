@@ -16,7 +16,7 @@ Production: **https://cohort.mrvin100.de**
 | Content | MDX compiled by Velite into typed collections |
 | i18n | next-intl, French default (unprefixed), English at `/en` |
 | Email | Resend, via Server Actions |
-| Hosting | Vercel |
+| Hosting | Cloudflare Workers (OpenNext) |
 
 ## Running it
 
@@ -78,5 +78,5 @@ to "applications open" to "closed" on its own, without a deploy.
 
 ## Deployment
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for Vercel setup, the
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Cloudflare Workers setup, the
 `cohort.mrvin100.de` DNS record, and Google Search Console.
