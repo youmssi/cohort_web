@@ -25,8 +25,40 @@ they are deliberately kept that way:
 |---|---|
 | Build command | `pnpm run build` (the default) |
 | Deploy command | `npx wrangler deploy` (the default) |
-| Version command | leave empty |
+| **Version command** | **`pnpm run cf:upload`** — not the default, and not empty |
 | Root directory | `/` |
+
+The version command is the one setting that does have to be filled in. Workers
+Builds runs the **deploy** command on the production branch and the **version**
+command on every other branch, and only `wrangler deploy` carries Wrangler's
+OpenNext auto-detection — the default `wrangler versions upload` has no such
+delegation, so on a branch it would upload against a build it does not
+understand. Wrangler's own scaffolding says as much: it declares three overrides
+for a Next.js project, `build`, `deploy` and `upload`, and `cf:upload` is that
+third one.
+
+### Why pull requests show a red Workers check
+
+Not for the reason above, which is worth stating because it is the obvious
+guess. Across three consecutive pull requests the Workers check started and
+completed in the **same second**, with a zero-second duration and no output but
+a build-id link. A build that finishes in the second it starts has installed
+nothing, built nothing and uploaded nothing, so no command named here was ever
+reached. Branch builds are not failing — they are not running.
+
+That is a Workers Builds **branch control** setting, under Settings → Build, or
+a plan that does not cover non-production branch builds. Two ways out, and they
+are opposites:
+
+- Allow non-production branches to build, so pull requests get a check that
+  means something. This is the version command's reason to exist.
+- Restrict builds to the production branch, so no check is created for a branch
+  at all. A missing check is honest; a check that is red on every branch and
+  green on every merge is not.
+
+Pick one. Leaving it as it stands trains everyone to merge without reading
+checks, and two of this repository's three deploy failures would have been
+caught before merge by a check anyone still trusted.
 
 This works because the scripts are arranged around those defaults rather than
 the other way round. `build` **is** the adapter, so the default build command
@@ -48,6 +80,20 @@ because there was no `.open-next` to read.
 If you ever point this repository at a host that expects a plain Next build
 — Vercel, per §1 below — its build command has to be `pnpm run build:next`,
 not `pnpm run build`.
+
+### The red Vercel check
+
+Every pull request also shows a failing **Vercel** check. It is not a build
+failure: the message is `Account is blocked`, so no deployment is attempted at
+all. It predates the move to Workers and says nothing about the code.
+
+Leave it and every pull request carries a permanently red check, which is how a
+team learns to merge without reading checks — the failure that matters then
+hides among the ones that do not. Either unblock the account at Vercel, or
+disconnect the Vercel GitHub integration from this repository, which is the
+honest option now that Cloudflare is the host. §1 below stays useful either
+way: it documents how to stand Vercel back up, and that its build command has
+to be `pnpm run build:next`.
 
 ### Variables and secrets
 
@@ -81,6 +127,7 @@ pnpm build        # the full Workers build, exactly what CI runs
 pnpm build:next   # the bare Next build, no adapter
 pnpm cf:preview   # build and serve the real Worker bundle on workerd
 pnpm cf:deploy    # deploy from your machine, bypassing CI
+pnpm cf:upload    # upload a version without making it live
 ```
 
 `pnpm dev` is still plain Next and remains the right loop for day-to-day work;

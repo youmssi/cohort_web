@@ -10,6 +10,7 @@
     "build": "opennextjs-cloudflare build",
     "build:next": "next build",
     "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:upload": "opennextjs-cloudflare upload",
     "cf:preview": "velite build && opennextjs-cloudflare preview",
     "start": "next start",
     "lint": "eslint",
