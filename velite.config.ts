@@ -28,7 +28,7 @@ export default defineConfig({
           objective: s.string(),
           challenge: s.string(),
           deliverable: s.string(),
-          content: s.mdx(),
+          content: s.markdown(),
         })
         .transform((data) => ({
           ...data,
@@ -48,7 +48,7 @@ export default defineConfig({
           title: s.string(),
           question: s.string(),
           summary: s.string(),
-          content: s.mdx(),
+          content: s.markdown(),
         })
         .transform((data) => ({
           ...data,
@@ -65,7 +65,7 @@ export default defineConfig({
           path: s.path(),
           order: s.number(),
           question: s.string(),
-          content: s.mdx(),
+          content: s.markdown(),
           // Plain-text answer, required by FAQPage structured data which cannot
           // consume compiled MDX.
           plain: s.markdown({ gfm: false }).transform((html) =>
@@ -90,7 +90,7 @@ export default defineConfig({
           order: s.number(),
           title: s.string(),
           question: s.string(),
-          content: s.mdx(),
+          content: s.markdown(),
         })
         .transform((data) => ({
           ...data,
