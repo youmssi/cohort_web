@@ -18,21 +18,36 @@ to the Workers runtime by [OpenNext](https://opennext.js.org/cloudflare):
 
 ### Dashboard settings
 
-Workers & Pages → `cohort-web` → **Settings → Build**:
+**None needed.** Workers Builds' defaults are correct for this repository, and
+they are deliberately kept that way:
 
 | Setting | Value |
 |---|---|
-| Build command | `pnpm run cf:build` |
-| Deploy command | `pnpm run cf:deploy` |
+| Build command | `pnpm run build` (the default) |
+| Deploy command | `npx wrangler deploy` (the default) |
 | Version command | leave empty |
 | Root directory | `/` |
 
-> **Do not leave the deploy command at the default `npx wrangler deploy`.** On a
-> Next.js project with no Worker config, Wrangler does not deploy: it tries to
-> scaffold the OpenNext adapter mid-build, which means `pnpm add` inside a CI
-> checkout. With a `pnpm-workspace.yaml` present that fails with
-> `ERR_PNPM_ADDING_TO_ROOT` and the deploy dies. The config is committed
-> precisely so Wrangler never has to guess.
+This works because the scripts are arranged around those defaults rather than
+the other way round. `build` **is** the adapter, so the default build command
+emits the Worker; `build:next` is the bare Next build, and
+`open-next.config.ts` points `buildCommand` at it so the adapter does not
+invoke itself forever. `prebuild` still runs velite once, ahead of everything.
+Wrangler then detects the OpenNext project on its own and delegates to
+`opennextjs-cloudflare deploy`, which is why the default deploy command is
+fine.
+
+Two earlier deploys died on exactly this seam, and both logs are worth
+recognising. With no Worker config at all, Wrangler tries to scaffold the
+adapter mid-build — a `pnpm add` inside a CI checkout, which a
+`pnpm-workspace.yaml` turns into `ERR_PNPM_ADDING_TO_ROOT`. With the config
+present but a build command that only ran `next build`, the deploy gets as far
+as `Could not find compiled Open Next config, did you run the build command?`
+because there was no `.open-next` to read.
+
+If you ever point this repository at a host that expects a plain Next build
+— Vercel, per §1 below — its build command has to be `pnpm run build:next`,
+not `pnpm run build`.
 
 ### Variables and secrets
 
@@ -62,8 +77,10 @@ domain.
 ### Locally
 
 ```bash
+pnpm build        # the full Workers build, exactly what CI runs
+pnpm build:next   # the bare Next build, no adapter
 pnpm cf:preview   # build and serve the real Worker bundle on workerd
-pnpm cf:deploy    # build and deploy from your machine, bypassing CI
+pnpm cf:deploy    # deploy from your machine, bypassing CI
 ```
 
 `pnpm dev` is still plain Next and remains the right loop for day-to-day work;
@@ -86,9 +103,12 @@ removed or swapped for Cloudflare Web Analytics.
 1. Vercel dashboard, **Add New → Project**, import `youmssi/cohort_web`.
 2. **Root Directory**: leave as `./` (the app is at the repository root).
 3. Framework preset: **Next.js** (detected automatically).
-4. Build command, output directory and install command: leave as detected. The
-   `prebuild` script runs `velite build` to compile the MDX content, so the
-   default `pnpm build` is correct.
+4. **Build command: `pnpm run build:next`.** Not the detected default. `build`
+   is the Cloudflare adapter now (see §0), and running it here would try to
+   produce a Worker on a host that wants a `.next` directory. `build:next` is
+   the bare Next build, and `prebuild` still runs `velite build` ahead of it to
+   compile the MDX content. Output directory and install command: leave as
+   detected.
 
 ### Environment variables
 
