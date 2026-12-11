@@ -8,7 +8,8 @@ export const site = {
   legalName: "Coh0rt",
   domain: "cohort.mrvin100.de",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://cohort.mrvin100.de",
-  builtBy: "Powered by MRVIN100",
+  /** Footer and email signature line, per locale; links to `builtByUrl`. */
+  builtBy: { fr: "Un produit de MRVIN100", en: "A product of MRVIN100" },
   builtByUrl: "https://mrvin100.de",
 
   /** Public contact channels, also mirrored into ContactPoint structured data. */
@@ -27,6 +28,27 @@ export const site = {
  * Empty string means "not published yet": every consumer skips the entry
  * rather than rendering a dead link. Fill these in as the channels go live.
  */
+/**
+ * The company behind the programme. Footers and marketing copy use the trade
+ * name; anything legal or machine-readable names the registered entity, with
+ * the Conakry registered office and never the Berlin office.
+ */
+export const company = {
+  name: "MRVIN100",
+  legalName: "MRVIN100 SARLU",
+  url: "https://mrvin100.de",
+  /** RCCM, Conakry Trade and Personal Property Credit Register. */
+  registrationNumber: "GN.TCC.2026.B.14483",
+  /** NIF. */
+  taxId: "814824199",
+  address: {
+    streetAddress: "Kaporo Rails",
+    addressLocality: "Conakry",
+    addressRegion: "Ratoma",
+    addressCountry: "GN",
+  },
+} as const
+
 export const channels = {
   whatsappCommunity: "",
   discord: "https://discord.gg/JeJV9M6n",
