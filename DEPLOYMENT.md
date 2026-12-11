@@ -24,15 +24,19 @@ they are deliberately kept that way:
 | Setting | Production (`main`) | Preview branches |
 |---|---|---|
 | Build command | `pnpm run build` (the default) | `pnpm run build` (the default) |
-| Deploy / Preview command | `npx wrangler deploy` (the default) | `npx wrangler preview` (the default) |
+| Deploy / Preview command | `npx wrangler deploy` (the default) | **`npx wrangler versions upload`** — not the default |
 | Root directory | `/` | `/` |
 
-The two columns differ on purpose, and only in the last step. Both build the
-same Worker. `main` then deploys it to `cohort.mrvin100.de`; any other branch
-runs `wrangler preview`, which uploads that Worker as a Worker Preview with its
-own URL and leaves production alone. `wrangler preview` reads `main` and
-`assets` from `wrangler.jsonc`, which point at the `.open-next` output the
-build just produced, so it needs no OpenNext delegation of its own.
+Both columns build the same Worker and differ only in the last step. `main`
+deploys it to `cohort.mrvin100.de`. Any other branch uploads it as a version
+with its own preview URL and leaves production alone.
+
+The dashboard proposes `npx wrangler preview` for preview branches. That is
+Worker Previews, an open-beta command, and every pull-request build failed on
+it while the same build deployed fine from `main`. `wrangler versions upload`
+is the stable equivalent: it reads `main` and `assets` from `wrangler.jsonc`,
+which point at the `.open-next` output the build just produced, and a dry run
+against that output uploads cleanly with only the `ASSETS` binding.
 
 Builds for preview branches must be switched on under Settings → Build →
 Builds for Preview branches.
@@ -85,17 +89,9 @@ not.
 `TURNSTILE_SECRET_KEY` is a runtime secret like the Resend ones. Without the
 secret, the forms fall back to the honeypot alone and log a warning.
 
-Previews do not inherit production's runtime secrets. They read the Preview
-base config, so a preview branch whose forms should send mail needs the secrets
-set there as well:
-
-```bash
-npx wrangler preview base-config secret put RESEND_API_KEY
-```
-
-Leave them unset if previews should never send real email: the forms then show
-their error state, which is the safer default for a branch nobody has reviewed
-yet.
+An uploaded version runs with the Worker's own variables and secrets, so a
+preview URL sends real email through the production Resend key. Treat a preview
+link like production: share it with reviewers, not publicly.
 
 ### Custom domain
 
