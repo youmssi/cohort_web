@@ -2,14 +2,13 @@ import { Fraunces, Geist_Mono, Inter } from "next/font/google"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getMessages, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
-import { Analytics } from "@vercel/analytics/next"
 
 import "../globals.css"
 import { ThemeProvider } from "@/components/shared"
 import { routing, type Locale } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 import { organizationJsonLd } from "@/lib/seo"
-import { site } from "@/lib/constants"
+import { analytics, site } from "@/lib/constants"
 
 import type { Metadata } from "next"
 
@@ -65,10 +64,18 @@ export default async function LocaleLayout({
           <ThemeProvider>{children}</ThemeProvider>
         </NextIntlClientProvider>
         {/*
-          Cookieless and free of personal data, so it carries no consent
-          obligation for the German and Guinean audiences the site serves.
+          Cloudflare Web Analytics. Cookieless and free of personal data, so it
+          carries no consent obligation for the audiences the site serves.
+          Production only, so local and preview runs do not count as visits.
         */}
-        <Analytics />
+        {process.env.NODE_ENV === "production" && (
+          <script
+            type="module"
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: analytics.cloudflareToken })}
+          />
+        )}
       </body>
     </html>
   )

@@ -87,12 +87,15 @@ pnpm cf:deploy    # deploy from your machine, bypassing CI
 `cf:preview` is for catching the things only the Workers runtime shows, such as
 a node builtin that is missing without `nodejs_compat`.
 
-### Known gap
+### Analytics
 
-`app/[locale]/layout.tsx` renders `@vercel/analytics`. Its script lives at
-`/_vercel/insights/script.js`, which does not exist on Cloudflare, so it 404s
-and collects nothing. Harmless, but it is dead weight until it is either
-removed or swapped for Cloudflare Web Analytics.
+Cloudflare Web Analytics, loaded by a beacon script in
+`app/[locale]/layout.tsx` with the site token from `lib/constants.ts`. It is
+cookieless and only rendered in production builds.
+
+Leave the zone's automatic Web Analytics injection **off** for
+`cohort.mrvin100.de`. The beacon is already in the markup, and the automatic
+setup would add a second one and count every visit twice.
 
 ---
 
