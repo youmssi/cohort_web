@@ -1,8 +1,9 @@
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { Link } from "@/i18n/navigation"
 import { Logo } from "@/components/brand/logo"
 import { SocialLinks } from "@/components/brand/social-links"
+import type { Locale } from "@/i18n/routing"
 import { site } from "@/lib/constants"
 
 const programLinks = [
@@ -24,6 +25,7 @@ export function SiteFooter() {
   const tNav = useTranslations("Nav")
   const tFooter = useTranslations("Footer")
   const tCommon = useTranslations("Common")
+  const locale = useLocale() as Locale
 
   return (
     <footer className="border-t border-border/70">
@@ -82,7 +84,7 @@ export function SiteFooter() {
             rel="noreferrer"
             className="transition-colors hover:text-foreground"
           >
-            {site.builtBy}
+            {site.builtBy[locale]}
           </a>
         </div>
       </div>
