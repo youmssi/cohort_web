@@ -35,8 +35,12 @@ own URL and leaves production alone. `wrangler preview` reads `main` and
 build just produced, so it needs no OpenNext delegation of its own.
 
 Builds for preview branches must be switched on under Settings → Build →
-Builds for Preview branches. When they were off, every pull request showed a
-Workers check that started and finished in the same second: nothing had run.
+Builds for Preview branches.
+
+The Workers check on GitHub always shows the same start and end time, on `main`
+as on any branch, because it is only posted once the build is over. A
+zero-second duration therefore says nothing about whether the build ran; the
+build log behind the check's link does.
 
 This works because the scripts are arranged around those defaults rather than
 the other way round. `build` **is** the adapter, so the default build command
