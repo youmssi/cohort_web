@@ -52,6 +52,14 @@ export function liveSocials() {
   return all.filter((social) => social.url.length > 0)
 }
 
+export const analytics = {
+  /**
+   * Cloudflare Web Analytics site token. Public by design: it ships in every
+   * page, and only identifies which site the beacon reports to.
+   */
+  cloudflareToken: "a223162d882b488397bc926ac363e0b4",
+} as const
+
 export const program = {
   /** Public-facing name of the flagship experience. */
   name: "Digital Leadership Immersion",
