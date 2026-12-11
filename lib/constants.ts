@@ -11,8 +11,12 @@ export const site = {
   builtBy: "Powered by MRVIN100",
   builtByUrl: "https://mrvin100.de",
 
-  /** Public contact channels, also mirrored into ContactPoint structured data. */
-  contactEmail: "mrvin100mail@gmail.com",
+  /**
+   * Public contact channels, also mirrored into ContactPoint structured data.
+   * Always an @mrvin100.de address: the company retired its gmail address from
+   * every public page.
+   */
+  contactEmail: "contact@mrvin100.de",
   /** E.164 for tel: links and schema.org. */
   phoneE164: "+224614179276",
   /** Human readable form for display. */
@@ -65,7 +69,6 @@ export const cohort = {
   durationWeeks: 16,
   phases: 4,
   competencies: 10,
-  liveSessionsPerWeek: "1 à 2",
 } as const
 
 /**
