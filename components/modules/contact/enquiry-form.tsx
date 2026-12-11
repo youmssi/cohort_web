@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { HumanCheck } from "@/components/shared"
 
 import { site } from "@/lib/constants"
 
@@ -85,6 +86,8 @@ export function EnquiryForm() {
             <FieldError>{fieldError(state.fieldErrors?.message)}</FieldError>
           </FieldContent>
         </Field>
+
+        <HumanCheck resetKey={state} />
 
         {state.status === "error" && !state.fieldErrors && (
           <p className="text-sm text-destructive">

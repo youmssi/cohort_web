@@ -1,6 +1,7 @@
 "use server"
 
 import { toFieldErrors } from "@/components/shared/form-errors"
+import { checkHuman } from "@/lib/bot-check"
 import { contact } from "@/lib/constants"
 import { escapeHtml, sendNotificationEmail } from "@/lib/email"
 
@@ -29,6 +30,11 @@ export async function submitEnquiry(
       fieldErrors: toFieldErrors<keyof EnquiryFieldErrors>(parsed.error),
     }
   }
+
+  // A bot is told it succeeded, so it has nothing to retry against.
+  const human = await checkHuman(formData)
+  if (human === "bot") return { status: "success" }
+  if (human === "failed") return { status: "error" }
 
   const data = parsed.data
 
