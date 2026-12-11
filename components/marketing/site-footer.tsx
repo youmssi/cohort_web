@@ -12,6 +12,13 @@ const programLinks = [
   { href: "/competencies", key: "competencies" },
 ] as const
 
+/** Same English paths in both languages, like every other route. */
+const legalLinks = [
+  { href: "/legal-notice", key: "legalNotice" },
+  { href: "/privacy", key: "privacy" },
+  { href: "/terms", key: "terms" },
+] as const
+
 const admissionLinks = [
   { href: "/admissions", key: "admissions" },
   { href: "/cohorts", key: "cohorts" },
@@ -76,6 +83,17 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {site.name}. {tFooter("rights")}
           </p>
+          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {legalLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="transition-colors hover:text-foreground"
+              >
+                {tFooter(`legal.${item.key}`)}
+              </Link>
+            ))}
+          </nav>
           <a
             href={site.builtByUrl}
             target="_blank"

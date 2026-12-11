@@ -98,5 +98,27 @@ export default defineConfig({
           slug: slugFromPath(data.path),
         })),
     },
+    /**
+     * Legal notice, privacy policy and terms. The file name is the route, so
+     * the paths stay in English in both languages, like every other route.
+     */
+    legal: {
+      name: "Legal",
+      pattern: "{fr,en}/legal/*.mdx",
+      schema: s
+        .object({
+          path: s.path(),
+          title: s.string(),
+          description: s.string(),
+          /** ISO date of the last substantive change, shown under the title. */
+          updated: s.isodate(),
+          content: s.markdown(),
+        })
+        .transform((data) => ({
+          ...data,
+          locale: localeFromPath(data.path),
+          slug: slugFromPath(data.path),
+        })),
+    },
   },
 })

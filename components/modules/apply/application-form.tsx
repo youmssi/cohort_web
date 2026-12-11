@@ -20,6 +20,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 
 import { site } from "@/lib/constants"
+import { PrivacyNotice } from "@/components/shared"
 
 import { submitApplication } from "./apply.service"
 import { applyInitialState } from "./state"
@@ -173,6 +174,8 @@ export function ApplicationForm() {
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? t("submitting") : t("submit")}
       </Button>
+
+      <PrivacyNotice />
     </form>
   )
 }

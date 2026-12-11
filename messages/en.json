@@ -238,9 +238,18 @@
     "prevWeek": "Previous week",
     "backToCurriculum": "Back to the 16 weeks"
   },
+  "Legal": {
+    "updated": "Last updated: {date}",
+    "formNotice": "Your details reach us by email and are used only to answer you. See our <link>privacy policy</link>."
+  },
   "Footer": {
     "tagline": "Understand technology. Question the obvious. Decide better. Lead change.",
     "rights": "All rights reserved.",
+    "legal": {
+      "legalNotice": "Legal notice",
+      "privacy": "Privacy",
+      "terms": "Terms of use"
+    },
     "sections": {
       "program": "Programme",
       "company": "Admissions"
