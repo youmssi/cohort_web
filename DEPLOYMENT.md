@@ -21,12 +21,22 @@ to the Workers runtime by [OpenNext](https://opennext.js.org/cloudflare):
 **None needed.** Workers Builds' defaults are correct for this repository, and
 they are deliberately kept that way:
 
-| Setting | Value |
-|---|---|
-| Build command | `pnpm run build` (the default) |
-| Deploy command | `npx wrangler deploy` (the default) |
-| Version command | leave empty |
-| Root directory | `/` |
+| Setting | Production (`main`) | Preview branches |
+|---|---|---|
+| Build command | `pnpm run build` (the default) | `pnpm run build` (the default) |
+| Deploy / Preview command | `npx wrangler deploy` (the default) | `npx wrangler preview` (the default) |
+| Root directory | `/` | `/` |
+
+The two columns differ on purpose, and only in the last step. Both build the
+same Worker. `main` then deploys it to `cohort.mrvin100.de`; any other branch
+runs `wrangler preview`, which uploads that Worker as a Worker Preview with its
+own URL and leaves production alone. `wrangler preview` reads `main` and
+`assets` from `wrangler.jsonc`, which point at the `.open-next` output the
+build just produced, so it needs no OpenNext delegation of its own.
+
+Builds for preview branches must be switched on under Settings → Build →
+Builds for Preview branches. When they were off, every pull request showed a
+Workers check that started and finished in the same second: nothing had run.
 
 This works because the scripts are arranged around those defaults rather than
 the other way round. `build` **is** the adapter, so the default build command
@@ -65,6 +75,23 @@ read at request time and belong as **secrets**.
 
 Changing a build-time variable needs a redeploy to take effect; a secret does
 not.
+
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` is read at build time too, so it belongs under
+**Settings → Build → Variables and secrets**, next to `NEXT_PUBLIC_SITE_URL`.
+`TURNSTILE_SECRET_KEY` is a runtime secret like the Resend ones. Without the
+secret, the forms fall back to the honeypot alone and log a warning.
+
+Previews do not inherit production's runtime secrets. They read the Preview
+base config, so a preview branch whose forms should send mail needs the secrets
+set there as well:
+
+```bash
+npx wrangler preview base-config secret put RESEND_API_KEY
+```
+
+Leave them unset if previews should never send real email: the forms then show
+their error state, which is the safer default for a branch nobody has reviewed
+yet.
 
 ### Custom domain
 
