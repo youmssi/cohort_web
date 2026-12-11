@@ -1,6 +1,32 @@
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
 
+/**
+ * What the site loads, and from where:
+ * - scripts: its own, plus inline ones Next and the theme switch emit, the
+ *   Cloudflare Web Analytics beacon and the Turnstile widget;
+ * - styles: its own and inline (fonts are self-hosted by next/font);
+ * - connections: the analytics beacon reports to cloudflareinsights.com;
+ * - frames: Turnstile renders its challenge in an iframe;
+ * - the 3D badge: its physics engine is WebAssembly (`'wasm-unsafe-eval'`,
+ *   which allows compiling wasm and nothing else), and its model and textures
+ *   are fetched from `blob:` and `data:` URLs.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: https://cloudflareinsights.com https://static.cloudflareinsights.com",
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ")
+
 const nextConfig: NextConfig = {
   // NOTE: Cache Components (cacheComponents: true) was the initial plan, but
   // next-intl 4.13.5's request-locale resolution (setRequestLocale /
@@ -20,14 +46,14 @@ const nextConfig: NextConfig = {
     ]
   },
   /**
-   * Baseline security headers, absent on every route until now.
+   * Baseline security headers.
    *
-   * Deliberately no Content-Security-Policy. A useful one for this app has to
-   * allow the inline JSON-LD and theme scripts, the Google Fonts and Vercel
-   * Analytics origins, and Next's own inline runtime; writing that blind is how
-   * a site ships a policy that either blocks its own scripts or is loose enough
-   * to be decorative. It wants its own change, with the report-only header run
-   * against production first.
+   * The Content-Security-Policy ships as **report-only**: browsers log what it
+   * would block, in the console, and block nothing. A policy written without
+   * watching production either blocks the site's own scripts or is loose
+   * enough to be decorative, so it is observed first and enforced later, by
+   * renaming the header to `Content-Security-Policy` once production shows no
+   * violations worth keeping.
    */
   async headers() {
     return [
@@ -49,6 +75,7 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
           },
+          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
         ],
       },
     ]
