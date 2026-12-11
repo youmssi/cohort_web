@@ -195,6 +195,7 @@
       "admission": "Admission"
     },
     "factValues": {
+      "sessions": "1 to 2 per week",
       "format": "Online, live",
       "admission": "By application",
       "participantsMax": "12 maximum"

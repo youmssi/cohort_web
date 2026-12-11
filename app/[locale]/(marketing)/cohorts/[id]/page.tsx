@@ -75,7 +75,7 @@ export default async function CohortPage({
       value: `${session.seats.min}–${session.seats.max} ${tStatus("seatsLabel")}`,
     },
     { label: t("facts.format"), value: t("factValues.format") },
-    { label: t("facts.sessions"), value: programme.liveSessionsPerWeek },
+    { label: t("facts.sessions"), value: t("factValues.sessions") },
     { label: t("facts.location"), value: tc("location") },
     { label: t("facts.admission"), value: t("factValues.admission") },
   ]

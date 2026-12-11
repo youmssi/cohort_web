@@ -283,7 +283,7 @@ Add an entry to `cohorts` and mark the previous one done:
   seats: { min: 8, max: 10 },
   tuition: 15_000_000,      // standard rate; the founding rate was 26A only
   standardTuition: 15_000_000,
-  instalments: [{ count: 2, amount: 8_000_000 }],
+  instalments: [{ count: 2, amount: 7_500_000 }],
   founding: false,
 },
 ```
