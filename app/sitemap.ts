@@ -18,6 +18,9 @@ const staticPaths: { path: string; priority: number }[] = [
   { path: "/cohorts", priority: 0.8 },
   { path: "/contact", priority: 0.6 },
   { path: "/faq", priority: 0.6 },
+  { path: "/legal-notice", priority: 0.2 },
+  { path: "/privacy", priority: 0.2 },
+  { path: "/terms", priority: 0.2 },
 ]
 
 /** Every entry advertises its translations, which is what Google expects. */

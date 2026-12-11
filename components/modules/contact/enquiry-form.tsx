@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
 import { site } from "@/lib/constants"
+import { PrivacyNotice } from "@/components/shared"
 
 import { submitEnquiry } from "./contact.service"
 import { enquiryInitialState } from "./state"
@@ -95,6 +96,8 @@ export function EnquiryForm() {
         <Button type="submit" size="lg" disabled={pending} className="w-full">
           {pending ? t("form.submitting") : t("form.submit")}
         </Button>
+
+        <PrivacyNotice />
       </div>
     </form>
   )

@@ -238,9 +238,18 @@
     "prevWeek": "Semaine précédente",
     "backToCurriculum": "Retour aux 16 semaines"
   },
+  "Legal": {
+    "updated": "Dernière mise à jour : {date}",
+    "formNotice": "Vos informations nous sont transmises par e-mail, uniquement pour vous répondre. Voir notre <link>politique de confidentialité</link>."
+  },
   "Footer": {
     "tagline": "Comprendre la technologie. Remettre en question les évidences. Décider mieux. Diriger le changement.",
     "rights": "Tous droits réservés.",
+    "legal": {
+      "legalNotice": "Mentions légales",
+      "privacy": "Confidentialité",
+      "terms": "Conditions d'utilisation"
+    },
     "sections": {
       "program": "Programme",
       "company": "Admissions"
