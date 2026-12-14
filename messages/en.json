@@ -239,6 +239,9 @@
     "prevWeek": "Previous week",
     "backToCurriculum": "Back to the 16 weeks"
   },
+  "HumanCheck": {
+    "unavailable": "The anti-bot check could not load, so your message cannot be sent. Reload the page, or reach us on WhatsApp at {phone}."
+  },
   "Legal": {
     "updated": "Last updated: {date}",
     "formNotice": "Your details reach us by email and are used only to answer you. See our <link>privacy policy</link>."

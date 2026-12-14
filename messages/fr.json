@@ -239,6 +239,9 @@
     "prevWeek": "Semaine précédente",
     "backToCurriculum": "Retour aux 16 semaines"
   },
+  "HumanCheck": {
+    "unavailable": "La vérification anti-robot n'a pas pu se charger, votre message ne peut donc pas partir. Rechargez la page, ou écrivez-nous sur WhatsApp au {phone}."
+  },
   "Legal": {
     "updated": "Dernière mise à jour : {date}",
     "formNotice": "Vos informations nous sont transmises par e-mail, uniquement pour vous répondre. Voir notre <link>politique de confidentialité</link>."

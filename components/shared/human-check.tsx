@@ -1,15 +1,22 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { useLocale } from "next-intl"
+import { useEffect, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 
+import { site } from "@/lib/constants"
 import { HONEYPOT_FIELD } from "@/lib/human-check"
-import { cn } from "@/lib/utils"
 
 type TurnstileApi = {
   render: (
     container: HTMLElement,
-    options: { sitekey: string; language?: string; theme?: "auto"; size?: "flexible" }
+    options: {
+      sitekey: string
+      language?: string
+      theme?: "auto"
+      size?: "flexible"
+      callback?: () => void
+      "error-callback"?: () => boolean
+    }
   ) => string
   reset: (widgetId: string) => void
   remove: (widgetId: string) => void
@@ -60,8 +67,13 @@ function loadTurnstile() {
  */
 export function HumanCheck({ resetKey, className }: { resetKey?: unknown; className?: string }) {
   const locale = useLocale()
+  const t = useTranslations("HumanCheck")
   const container = useRef<HTMLDivElement>(null)
   const widgetId = useRef<string | null>(null)
+  // Set when the widget cannot run at all: script blocked, or a key Cloudflare
+  // rejects. The form would otherwise fail with the generic delivery error,
+  // which sends people looking for a problem with their message.
+  const [unavailable, setUnavailable] = useState(false)
 
   useEffect(() => {
     if (!SITE_KEY || !container.current) return
@@ -76,9 +88,19 @@ export function HumanCheck({ resetKey, className }: { resetKey?: unknown; classN
           language: locale,
           theme: "auto",
           size: "flexible",
+          callback: () => setUnavailable(false),
+          // Returning true tells Turnstile the error is handled here, so it
+          // does not also throw it to the console as uncaught.
+          "error-callback": () => {
+            setUnavailable(true)
+            return true
+          },
         })
       })
-      .catch((cause) => console.error("[turnstile]", cause))
+      .catch((cause) => {
+        console.error("[turnstile]", cause)
+        setUnavailable(true)
+      })
 
     return () => {
       cancelled = true
@@ -100,7 +122,16 @@ export function HumanCheck({ resetKey, className }: { resetKey?: unknown; classN
           <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      {SITE_KEY && <div ref={container} className={cn("min-h-[65px]", className)} />}
+      {SITE_KEY && (
+        <div className={className}>
+          <div ref={container} className="min-h-[65px]" />
+          {unavailable && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {t("unavailable", { phone: site.phoneDisplay })}
+            </p>
+          )}
+        </div>
+      )}
     </>
   )
 }
