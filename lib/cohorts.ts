@@ -92,9 +92,9 @@ export const cohorts: Cohort[] = [
     seats: { min: 8, max: 10 },
     tuition: 15_000_000,
     standardTuition: 15_000_000,
-    // The standard rate carries an instalment premium: 2 x 8M totals 16M
-    // against 15M upfront, which is the incentive to settle in one go.
-    instalments: [{ count: 2, amount: 8_000_000 }],
+    // The fee is 15M however it is paid: the two instalments add up to exactly
+    // the upfront amount, with no premium for spreading it.
+    instalments: [{ count: 2, amount: 7_500_000 }],
     founding: false,
   },
 ]

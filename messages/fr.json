@@ -195,6 +195,7 @@
       "admission": "Admission"
     },
     "factValues": {
+      "sessions": "1 à 2 par semaine",
       "format": "En ligne, en direct",
       "admission": "Sur candidature",
       "participantsMax": "12 maximum"
