@@ -23,6 +23,12 @@
     "binding": "ASSETS",
     "directory": ".open-next/assets"
   },
+  // Keep the variables set in the dashboard across deploys. Without it, every
+  // `wrangler deploy` replaces the dashboard's plaintext variables with the
+  // `vars` declared here, and none are, so each deploy silently erased
+  // APPLICATION_NOTIFICATION_EMAIL, RESEND_FROM_EMAIL and anything else entered
+  // as "Text". Secrets were never affected; API keys belong there regardless.
+  "keep_vars": true,
   "observability": {
     "enabled": true
   }
