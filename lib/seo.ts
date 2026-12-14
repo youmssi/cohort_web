@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 
 import { routing, type Locale } from "@/i18n/routing"
-import { liveSocials, program, site } from "@/lib/constants"
+import { company, liveSocials, program, site } from "@/lib/constants"
 import { cohortName, currentCohort } from "@/lib/cohorts"
 
 export function localizedPath(locale: Locale, path: string) {
@@ -94,8 +94,8 @@ export async function buildMetadata({
     keywords: keywordsByLocale[locale],
     applicationName: site.name,
     authors: [{ name: site.name, url: site.url }],
-    creator: site.name,
-    publisher: site.name,
+    creator: company.legalName,
+    publisher: company.legalName,
     alternates: {
       canonical: localizedPath(locale, path),
       languages,
@@ -168,6 +168,27 @@ export function organizationJsonLd(locale: Locale) {
     sameAs: liveSocials()
       .filter((social) => social.key !== "email" && social.key !== "whatsapp")
       .map((social) => social.url),
+    // Coh0rt is a programme, not a company: the legal entity behind it is
+    // MRVIN100 SARLU, which search engines should see as publisher.
+    parentOrganization: companyJsonLd(),
+  }
+}
+
+/** The registered entity, as every MRVIN100 product describes it. */
+function companyJsonLd() {
+  return {
+    "@type": "Organization",
+    "@id": `${company.url}/#organization`,
+    name: company.name,
+    legalName: company.legalName,
+    url: company.url,
+    taxID: company.taxId,
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "RCCM",
+      value: company.registrationNumber,
+    },
+    address: { "@type": "PostalAddress", ...company.address },
   }
 }
 
@@ -208,6 +229,7 @@ export function courseJsonLd(locale: Locale) {
         : "A selective 16-week immersion for founders, directors and managers who have to evaluate AI, challenge a vendor and lead digital transformation inside their organisation.",
     inLanguage: locale,
     provider: { "@id": organizationId },
+    publisher: { "@id": `${company.url}/#organization` },
     educationalLevel: locale === "fr" ? "Cadres dirigeants" : "Executive",
     teaches: locale === "fr" ? "Leadership numérique" : "Digital leadership",
     offers: {

@@ -81,7 +81,7 @@ function profileEmail(result: DiagnosticResult, locale: Locale, t: Translate) {
       </p>
 
       <p style="margin:0;font-size:13px;color:#8a8a8a;border-top:1px solid #eaeaea;padding-top:16px;">
-        ${site.name} · ${site.builtBy}<br />
+        ${site.name} · ${site.builtBy[locale]}<br />
         <a href="${localePath(locale, "")}" style="color:#8a8a8a;">${site.domain}</a>
       </p>
     </div>
