@@ -1,5 +1,6 @@
 export { toFieldErrors, type FieldErrorCode } from "./form-errors"
 export { ButtonLink } from "./button-link"
+export { HumanCheck } from "./human-check"
 export { LocaleSwitch } from "./locale-switch"
 export { MdxContent } from "./mdx-content"
 export { ThemeProvider } from "./theme-provider"

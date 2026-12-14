@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
+import { HumanCheck } from "@/components/shared"
 
 import { site } from "@/lib/constants"
 import { PrivacyNotice } from "@/components/shared"
@@ -164,6 +165,8 @@ export function ApplicationForm() {
           </FieldContent>
         </Field>
       </Section>
+
+      <HumanCheck resetKey={state} />
 
       {state.status === "error" && !state.fieldErrors && (
         <p className="text-sm text-destructive">

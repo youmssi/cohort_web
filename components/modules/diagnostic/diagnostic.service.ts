@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server"
 
 import { routing } from "@/i18n/routing"
 import { cohortName, currentCohort } from "@/lib/cohorts"
+import { checkHuman } from "@/lib/bot-check"
 import { contact, site } from "@/lib/constants"
 import { escapeHtml, sendNotificationEmail } from "@/lib/email"
 
@@ -107,6 +108,13 @@ export async function emailDiagnosticResult(
   if (!parsed.success) {
     return { status: "error", message: "invalid" }
   }
+
+  // A bot is told it succeeded, so it has nothing to retry against. Checked
+  // before anything is sent, because this form mails an address the visitor
+  // types in, which is exactly what a spammer wants to point at someone else.
+  const human = await checkHuman(formData)
+  if (human === "bot") return { status: "success" }
+  if (human === "failed") return { status: "error", message: "verification" }
 
   let answers: { questionId: string; optionId: string }[]
   try {

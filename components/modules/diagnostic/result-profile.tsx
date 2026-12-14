@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { CountUp } from "@/components/animations/count-up"
+import { HumanCheck } from "@/components/shared"
 
 import { emailDiagnosticResult } from "./diagnostic.service"
 import { emailResultInitialState } from "./state"
@@ -75,7 +76,7 @@ export function ResultProfile({
         {state.status === "success" ? (
           <p className="text-sm text-muted-foreground">{t("emailSent")}</p>
         ) : (
-          <form action={formAction} className="flex flex-col gap-2 sm:flex-row">
+          <form action={formAction} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <input type="hidden" name="answers" value={JSON.stringify(answers)} />
             <input type="hidden" name="locale" value={locale} />
             <Input
@@ -89,6 +90,7 @@ export function ResultProfile({
             <Button type="submit" variant="secondary" disabled={pending}>
               {t("emailCta")}
             </Button>
+            <HumanCheck resetKey={state} className="sm:basis-full" />
           </form>
         )}
         {state.status === "error" && (
