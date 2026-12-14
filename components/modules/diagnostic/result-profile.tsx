@@ -13,7 +13,7 @@ import { emailDiagnosticResult } from "./diagnostic.service"
 import { emailResultInitialState } from "./state"
 import { competencyLabel } from "./questions"
 import type { Answer, DiagnosticResult } from "./schema"
-import { ButtonLink } from "@/components/shared"
+import { ButtonLink, PrivacyNotice } from "@/components/shared"
 import { cohortName, currentCohort } from "@/lib/cohorts"
 
 export function ResultProfile({
@@ -94,6 +94,7 @@ export function ResultProfile({
         {state.status === "error" && (
           <p className="mt-3 text-sm text-destructive">{t("emailError")}</p>
         )}
+        {state.status !== "success" && <PrivacyNotice className="mt-3" />}
       </div>
 
       <div className="space-y-5 border-t pt-8 text-center">

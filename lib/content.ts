@@ -1,4 +1,4 @@
-import { competencies, faqs, personas, weeks } from "@/.velite"
+import { competencies, faqs, legal, personas, weeks } from "@/.velite"
 
 import type { Locale } from "@/i18n/routing"
 
@@ -45,4 +45,10 @@ export function getFaqs(locale: Locale) {
 
 export function getPersonas(locale: Locale) {
   return byLocale(personas, locale).sort((a, b) => a.order - b.order)
+}
+
+export type LegalSlug = "legal-notice" | "privacy" | "terms"
+
+export function getLegalDocument(locale: Locale, slug: LegalSlug) {
+  return byLocale(legal, locale).find((item) => item.slug === slug)
 }
