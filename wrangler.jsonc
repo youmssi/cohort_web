@@ -2,9 +2,9 @@
  * Cloudflare Workers configuration.
  *
  * A Next.js app with server actions and dynamic routes cannot be a static
- * export, so it runs on Workers through the OpenNext adapter: `pnpm cf:build`
- * turns the `next build` output into `.open-next/worker.js` plus a static
- * `.open-next/assets` directory, and this file wires both to the Worker.
+ * export, so it runs on Workers through the OpenNext adapter: `pnpm build` is
+ * the adapter, which turns a `next build` into `.open-next/worker.js` plus a
+ * static `.open-next/assets` directory, and this file wires both to the Worker.
  *
  * Do not let Wrangler generate this file. `wrangler deploy` on an
  * unconfigured Next.js project tries to scaffold the adapter mid-build, which

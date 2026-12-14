@@ -90,9 +90,6 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
     devDependencies:
-      '@mdx-js/mdx':
-        specifier: ^3.1.1
-        version: 3.1.1
       '@opennextjs/cloudflare':
         specifier: ^1.20.20
         version: 1.20.20(next@16.5.1(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(wrangler@4.171.1(@types/node@20.19.43))

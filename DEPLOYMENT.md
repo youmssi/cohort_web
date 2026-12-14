@@ -21,12 +21,30 @@ to the Workers runtime by [OpenNext](https://opennext.js.org/cloudflare):
 **None needed.** Workers Builds' defaults are correct for this repository, and
 they are deliberately kept that way:
 
-| Setting | Value |
-|---|---|
-| Build command | `pnpm run build` (the default) |
-| Deploy command | `npx wrangler deploy` (the default) |
-| Version command | leave empty |
-| Root directory | `/` |
+| Setting | Production (`main`) | Preview branches |
+|---|---|---|
+| Build command | `pnpm run build` (the default) | `pnpm run build` (the default) |
+| Deploy / Preview command | `npx wrangler deploy` (the default) | **`npx wrangler versions upload`** — not the default |
+| Root directory | `/` | `/` |
+
+Both columns build the same Worker and differ only in the last step. `main`
+deploys it to `cohort.mrvin100.de`. Any other branch uploads it as a version
+with its own preview URL and leaves production alone.
+
+The dashboard proposes `npx wrangler preview` for preview branches. That is
+Worker Previews, an open-beta command, and every pull-request build failed on
+it while the same build deployed fine from `main`. `wrangler versions upload`
+is the stable equivalent: it reads `main` and `assets` from `wrangler.jsonc`,
+which point at the `.open-next` output the build just produced, and a dry run
+against that output uploads cleanly with only the `ASSETS` binding.
+
+Builds for preview branches must be switched on under Settings → Build →
+Builds for Preview branches.
+
+The Workers check on GitHub always shows the same start and end time, on `main`
+as on any branch, because it is only posted once the build is over. A
+zero-second duration therefore says nothing about whether the build ran; the
+build log behind the check's link does.
 
 This works because the scripts are arranged around those defaults rather than
 the other way round. `build` **is** the adapter, so the default build command
@@ -65,6 +83,15 @@ read at request time and belong as **secrets**.
 
 Changing a build-time variable needs a redeploy to take effect; a secret does
 not.
+
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` is read at build time too, so it belongs under
+**Settings → Build → Variables and secrets**, next to `NEXT_PUBLIC_SITE_URL`.
+`TURNSTILE_SECRET_KEY` is a runtime secret like the Resend ones. Without the
+secret, the forms fall back to the honeypot alone and log a warning.
+
+An uploaded version runs with the Worker's own variables and secrets, so a
+preview URL sends real email through the production Resend key. Treat a preview
+link like production: share it with reviewers, not publicly.
 
 ### Custom domain
 
