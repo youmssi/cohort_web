@@ -27,6 +27,29 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ")
 
+/**
+ * Refuses to build with a Turnstile secret key in the public site-key slot.
+ *
+ * `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is inlined into the JavaScript every visitor
+ * downloads. Swap it with `TURNSTILE_SECRET_KEY` in the dashboard and the build
+ * used to succeed anyway: the secret shipped to the world, the widget answered
+ * "Invalid sitekey", and every form failed. Cloudflare's site keys are about 24
+ * characters and its secret keys about 35, so the length tells them apart
+ * before anything is published.
+ */
+function assertTurnstileSiteKey(key: string | undefined) {
+  if (!key) return
+  if (key.length > 30) {
+    throw new Error(
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY looks like a Turnstile secret key, which " +
+        "would be published in the site's JavaScript. Put the site key there and " +
+        "the secret key in TURNSTILE_SECRET_KEY, then rotate the secret."
+    )
+  }
+}
+
+assertTurnstileSiteKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+
 const nextConfig: NextConfig = {
   // NOTE: Cache Components (cacheComponents: true) was the initial plan, but
   // next-intl 4.13.5's request-locale resolution (setRequestLocale /
